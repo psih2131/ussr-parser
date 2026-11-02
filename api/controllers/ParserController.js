@@ -1,8 +1,20 @@
 import RabSpecService from '../services/RabSpecService.js';
+import ProfPereService from '../services/ProfPereService.js';
+import PovKvalService from '../services/PovKvalService.js';
+import ApiErrors from '../exeptions/apiErrors.js';
 
 class ParserController {
   constructor() {
     this.rabSpecService = new RabSpecService();
+    this.profPereService = new ProfPereService();
+    this.povKvalService = new PovKvalService();
+  }
+
+  #serviceByName(name) {
+    if (name === 'rab-spec') return this.rabSpecService;
+    if (name === 'prof-pere') return this.profPereService;
+    if (name === 'pov-kval') return this.povKvalService;
+    throw ApiErrors.BadRequest(`Неизвестный парсер: ${name}`);
   }
 
   async getRabSpecAll(req, res, next) {
@@ -57,10 +69,114 @@ class ParserController {
     }
   }
 
+  async getProfPereAll(req, res, next) {
+    try {
+      const posts = await this.profPereService.getAll();
+
+      return res.status(200).json({
+        success: true,
+        data: { posts },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getProfPereExport(req, res, next) {
+    try {
+      const posts = await this.profPereService.getAllFull();
+
+      return res.status(200).json({
+        success: true,
+        data: { posts },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getProfPereById(req, res, next) {
+    try {
+      const post = await this.profPereService.getById(req.params.id);
+
+      return res.status(200).json({
+        success: true,
+        data: { post },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deleteProfPereAll(req, res, next) {
+    try {
+      const result = await this.profPereService.deleteAll();
+
+      return res.status(200).json({
+        success: true,
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getPovKvalAll(req, res, next) {
+    try {
+      const posts = await this.povKvalService.getAll();
+
+      return res.status(200).json({
+        success: true,
+        data: { posts },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getPovKvalExport(req, res, next) {
+    try {
+      const posts = await this.povKvalService.getAllFull();
+
+      return res.status(200).json({
+        success: true,
+        data: { posts },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getPovKvalById(req, res, next) {
+    try {
+      const post = await this.povKvalService.getById(req.params.id);
+
+      return res.status(200).json({
+        success: true,
+        data: { post },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deletePovKvalAll(req, res, next) {
+    try {
+      const result = await this.povKvalService.deleteAll();
+
+      return res.status(200).json({
+        success: true,
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async start(req, res, next) {
     try {
       const { name } = req.params;
-      const status = await this.rabSpecService.start(name);
+      const status = await this.#serviceByName(name).start(name);
 
       return res.status(200).json({
         success: true,
@@ -74,7 +190,7 @@ class ParserController {
   async startMissing(req, res, next) {
     try {
       const { name } = req.params;
-      const status = await this.rabSpecService.startMissing(name);
+      const status = await this.#serviceByName(name).startMissing(name);
 
       return res.status(200).json({
         success: true,
@@ -89,7 +205,7 @@ class ParserController {
     try {
       const { name } = req.params;
       const { url } = req.body;
-      const status = await this.rabSpecService.startOne(name, url);
+      const status = await this.#serviceByName(name).startOne(name, url);
 
       return res.status(200).json({
         success: true,
@@ -106,6 +222,8 @@ class ParserController {
         success: true,
         data: {
           'rab-spec': this.rabSpecService.getStatus(),
+          'prof-pere': this.profPereService.getStatus(),
+          'pov-kval': this.povKvalService.getStatus(),
         },
       });
     } catch (error) {

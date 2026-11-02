@@ -42,12 +42,86 @@ class AiController {
     }
   }
 
+  async enrichProfPere(req, res, next) {
+    try {
+      const { data, id } = req.body;
+
+      if (data == null || data === '') {
+        throw ApiErrors.BadRequest('Нет данных для запроса');
+      }
+
+      if (id == null || id === '') {
+        throw ApiErrors.BadRequest('Нет id поста');
+      }
+
+      const result = await this.aiService.deepseekRequestProfPere(id, data);
+
+      return res.status(200).json({
+        success: true,
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async enrichProfPereAll(req, res, next) {
+    try {
+      const status = await this.aiService.enrichAllProfPere();
+
+      return res.status(200).json({
+        success: true,
+        data: status,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async enrichPovKval(req, res, next) {
+    try {
+      const { data, id } = req.body;
+
+      if (data == null || data === '') {
+        throw ApiErrors.BadRequest('Нет данных для запроса');
+      }
+
+      if (id == null || id === '') {
+        throw ApiErrors.BadRequest('Нет id поста');
+      }
+
+      const result = await this.aiService.deepseekRequestPovKval(id, data);
+
+      return res.status(200).json({
+        success: true,
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async enrichPovKvalAll(req, res, next) {
+    try {
+      const status = await this.aiService.enrichAllPovKval();
+
+      return res.status(200).json({
+        success: true,
+        data: status,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async getEnrichStatus(req, res, next) {
     try {
       return res.status(200).json({
         success: true,
         data: {
           'rab-spec': this.aiService.getStatus(),
+          'prof-pere': this.aiService.getProfPereStatus(),
+          'pov-kval': this.aiService.getPovKvalStatus(),
         },
       });
     } catch (error) {

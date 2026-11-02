@@ -4,10 +4,14 @@
  * Из API / другого кода:
  *   import { Parser } from './parser/index.js';
  *   await new Parser().rabochieSpecialnosti();
+ *   await new Parser().profPerepodgotovka();
+ *   await new Parser().povyshenieKvalifikatsii();
  *   await new Parser().ohranaTruda();
  *
  * Из CLI:
  *   node parser/index.js rabochie-specialnosti
+ *   node parser/index.js profperepodgotovka
+ *   node parser/index.js povyshenie-kvalifikatsii
  *   node parser/index.js ohrana-truda
  */
 
@@ -16,6 +20,8 @@ import { pathToFileURL } from 'url';
 import { createBrowser } from './browser.js';
 import { LinkList } from './helpers/LinkList.js';
 import { parseOhranaTruda } from './scrapers/ohrana-truda.js';
+import { parsePovyshenieKvalifikatsii } from './scrapers/povyshenie-kvalifikatsii.js';
+import { parseProfPerepodgotovka } from './scrapers/profperepodgotovka.js';
 import { parseRabochieSpecialnosti } from './scrapers/rabochie-specialnosti.js';
 import { log } from './utils.js';
 
@@ -45,6 +51,30 @@ export class Parser {
     });
   }
 
+  async profPerepodgotovka(linksList = null, options = {}) {
+    log('Parser: профпереподготовка');
+
+    await this.#withBrowser(async (browser) => {
+      let links = await this.linkList.getProfPerepodgotovkaLinks();
+      if (linksList) {
+        links = linksList;
+      }
+      await parseProfPerepodgotovka(browser, links, options);
+    });
+  }
+
+  async povyshenieKvalifikatsii(linksList = null, options = {}) {
+    log('Parser: повышение квалификации');
+
+    await this.#withBrowser(async (browser) => {
+      let links = await this.linkList.getPovyshenieKvalifikatsiiLinks();
+      if (linksList) {
+        links = linksList;
+      }
+      await parsePovyshenieKvalifikatsii(browser, links, options);
+    });
+  }
+
   // браузер открывается и закрывается внутри каждого метода парсинга
   async #withBrowser(fn) {
     const browser = await createBrowser();
@@ -70,6 +100,16 @@ async function main() {
 
   if (name === 'rabochie-specialnosti') {
     await parser.rabochieSpecialnosti();
+    return;
+  }
+
+  if (name === 'profperepodgotovka') {
+    await parser.profPerepodgotovka();
+    return;
+  }
+
+  if (name === 'povyshenie-kvalifikatsii') {
+    await parser.povyshenieKvalifikatsii();
     return;
   }
 

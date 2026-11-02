@@ -13,7 +13,19 @@ router.get('/rab-spec/export', parserController.getRabSpecExport.bind(parserCont
 router.delete('/rab-spec', parserController.deleteRabSpecAll.bind(parserController));
 router.get('/rab-spec/:id', parserController.getRabSpecById.bind(parserController));
 
-// запуск / статус по имени парсера (например rab-spec)
+// профпереподготовка
+router.get('/prof-pere', parserController.getProfPereAll.bind(parserController));
+router.get('/prof-pere/export', parserController.getProfPereExport.bind(parserController));
+router.delete('/prof-pere', parserController.deleteProfPereAll.bind(parserController));
+router.get('/prof-pere/:id', parserController.getProfPereById.bind(parserController));
+
+// повышение квалификации
+router.get('/pov-kval', parserController.getPovKvalAll.bind(parserController));
+router.get('/pov-kval/export', parserController.getPovKvalExport.bind(parserController));
+router.delete('/pov-kval', parserController.deletePovKvalAll.bind(parserController));
+router.get('/pov-kval/:id', parserController.getPovKvalById.bind(parserController));
+
+// запуск / статус по имени парсера (например rab-spec, prof-pere, pov-kval)
 router.post('/start/:name', parserController.start.bind(parserController));
 router.post('/start-missing/:name', parserController.startMissing.bind(parserController));
 router.post('/start-one/:name', parserController.startOne.bind(parserController));
