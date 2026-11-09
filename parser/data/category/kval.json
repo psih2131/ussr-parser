@@ -1,0 +1,359 @@
+{
+  "categories": [
+    {
+      "id_cat": 460013,
+      "name": "Автоматизация",
+      "slug": "avtomatizatsiya"
+    },
+    {
+      "id_cat": 160451,
+      "name": "Администратор",
+      "slug": "administrator"
+    },
+    {
+      "id_cat": 775735,
+      "name": "БДД",
+      "slug": "bdd"
+    },
+    {
+      "id_cat": 848882,
+      "name": "Банковское дело",
+      "slug": "bankovskoe-delo"
+    },
+    {
+      "id_cat": 860277,
+      "name": "Бухгалтерский учет",
+      "slug": "buhgalterskiy-uchet"
+    },
+    {
+      "id_cat": 995909,
+      "name": "ГО и ЧС",
+      "slug": "go-i-chs"
+    },
+    {
+      "id_cat": 896589,
+      "name": "Геодезия",
+      "slug": "geodeziya"
+    },
+    {
+      "id_cat": 239925,
+      "name": "Геология",
+      "slug": "geologiya"
+    },
+    {
+      "id_cat": 163220,
+      "name": "Горное дело",
+      "slug": "gornoe-delo"
+    },
+    {
+      "id_cat": 827905,
+      "name": "Гостиничное дело и туризм",
+      "slug": "gostinichnoe-delo-i-turizm"
+    },
+    {
+      "id_cat": 225135,
+      "name": "Сфера услуг",
+      "slug": "sfera-uslug"
+    },
+    {
+      "id_cat": 267489,
+      "name": "Теплоэнергетика и теплотехника",
+      "slug": "teploenergetika-i-teplotehnika"
+    },
+    {
+      "id_cat": 382060,
+      "name": "Торговля и товароведение",
+      "slug": "torgovlya-i-tovarovedenie"
+    },
+    {
+      "id_cat": 638980,
+      "name": "Транспорт и дороги",
+      "slug": "transport-i-dorogi"
+    },
+    {
+      "id_cat": 619234,
+      "name": "Транспортная безопасность",
+      "slug": "transportnaya-bezopasnost"
+    },
+    {
+      "id_cat": 346367,
+      "name": "Управление и администрирование",
+      "slug": "upravlenie-i-administrirovanie"
+    },
+    {
+      "id_cat": 465896,
+      "name": "Управление персоналом и HR",
+      "slug": "upravlenie-personalom-i-hr"
+    },
+    {
+      "id_cat": 110587,
+      "name": "Химическая промышленность и технология",
+      "slug": "himicheskaya-promyshlennost-i-tehnologiya"
+    },
+    {
+      "id_cat": 553181,
+      "name": "Экология и природопользование",
+      "slug": "ekologiya-i-prirodopolzovanie"
+    },
+    {
+      "id_cat": 805095,
+      "name": "Экономика и финансы",
+      "slug": "ekonomika-i-finansy"
+    },
+    {
+      "id_cat": 329997,
+      "name": "Психология и психотерапия",
+      "slug": "psihologiya-i-psihoterapiya"
+    },
+    {
+      "id_cat": 285043,
+      "name": "РЖД",
+      "slug": "rzhd"
+    },
+    {
+      "id_cat": 240635,
+      "name": "Реставрация",
+      "slug": "restavratsiya"
+    },
+    {
+      "id_cat": 153343,
+      "name": "Связь и Телекоммуникации",
+      "slug": "svyaz-i-telekommunikatsii"
+    },
+    {
+      "id_cat": 627913,
+      "name": "Секретарь",
+      "slug": "sekretar"
+    },
+    {
+      "id_cat": 256082,
+      "name": "Сельское хозяйство",
+      "slug": "selskoe-hozyaystvo"
+    },
+    {
+      "id_cat": 307185,
+      "name": "Сметное дело",
+      "slug": "smetnoe-delo"
+    },
+    {
+      "id_cat": 414854,
+      "name": "Социальная работа",
+      "slug": "sotsialnaya-rabota"
+    },
+    {
+      "id_cat": 196707,
+      "name": "Спортивная сфера",
+      "slug": "sportivnaya-sfera"
+    },
+    {
+      "id_cat": 258608,
+      "name": "Строительство",
+      "slug": "stroitelstvo"
+    },
+    {
+      "id_cat": 217512,
+      "name": "Недвижимость",
+      "slug": "nedvizhimost"
+    },
+    {
+      "id_cat": 935129,
+      "name": "Неразрушающий контроль",
+      "slug": "nerazrushayuschiy-kontrol"
+    },
+    {
+      "id_cat": 769190,
+      "name": "Нефтегазовое дело",
+      "slug": "neftegazovoe-delo"
+    },
+    {
+      "id_cat": 419989,
+      "name": "Общественное питание",
+      "slug": "obschestvennoe-pitanie"
+    },
+    {
+      "id_cat": 914065,
+      "name": "Оценочная деятельность",
+      "slug": "otsenochnaya-deyatelnost"
+    },
+    {
+      "id_cat": 805548,
+      "name": "Пищевая промышленность",
+      "slug": "pischevaya-promyshlennost"
+    },
+    {
+      "id_cat": 423323,
+      "name": "Пожарная безопасность",
+      "slug": "pozharnaya-bezopasnost"
+    },
+    {
+      "id_cat": 244310,
+      "name": "Проектирование",
+      "slug": "proektirovanie"
+    },
+    {
+      "id_cat": 254905,
+      "name": "Производственная безопасность",
+      "slug": "proizvodstvennaya-bezopasnost"
+    },
+    {
+      "id_cat": 677809,
+      "name": "Производство и технологии",
+      "slug": "proizvodstvo-i-tehnologii"
+    },
+    {
+      "id_cat": 751448,
+      "name": "Культура и искусство",
+      "slug": "kultura-i-iskusstvo"
+    },
+    {
+      "id_cat": 816435,
+      "name": "Курсы целевого назначения",
+      "slug": "kursy-tselevogo-naznacheniya"
+    },
+    {
+      "id_cat": 191229,
+      "name": "Легкая промышленность",
+      "slug": "legkaya-promyshlennost"
+    },
+    {
+      "id_cat": 345759,
+      "name": "Лицензия МЧС",
+      "slug": "litsenziya-mchs"
+    },
+    {
+      "id_cat": 635956,
+      "name": "Логистика и снабжение",
+      "slug": "logistika-i-snabzhenie"
+    },
+    {
+      "id_cat": 307380,
+      "name": "Маркетинг, реклама и PR",
+      "slug": "marketing-reklama-i-pr"
+    },
+    {
+      "id_cat": 318596,
+      "name": "Машиностроение",
+      "slug": "mashinostroenie"
+    },
+    {
+      "id_cat": 950470,
+      "name": "Менеджмент",
+      "slug": "menedzhment"
+    },
+    {
+      "id_cat": 384275,
+      "name": "Металлургия",
+      "slug": "metallurgiya"
+    },
+    {
+      "id_cat": 568567,
+      "name": "Научно-исследовательская деятельность",
+      "slug": "nauchno-issledovatelskaya-deyatelnost"
+    },
+    {
+      "id_cat": 319338,
+      "name": "Журналистика и СМИ",
+      "slug": "zhurnalistika-i-smi"
+    },
+    {
+      "id_cat": 858604,
+      "name": "Закупочная деятельность",
+      "slug": "zakupochnaya-deyatelnost"
+    },
+    {
+      "id_cat": 183085,
+      "name": "Инженерам",
+      "slug": "inzheneram"
+    },
+    {
+      "id_cat": 108526,
+      "name": "Инженерно-технические работники",
+      "slug": "inzhenerno-tehnicheskie-rabotniki"
+    },
+    {
+      "id_cat": 242255,
+      "name": "Инженерные изыскания",
+      "slug": "inzhenernye-izyskaniya"
+    },
+    {
+      "id_cat": 178887,
+      "name": "Инженерные системы",
+      "slug": "inzhenernye-sistemy"
+    },
+    {
+      "id_cat": 147602,
+      "name": "Информационные технологии",
+      "slug": "informatsionnye-tehnologii"
+    },
+    {
+      "id_cat": 868664,
+      "name": "Кадровое делопроизводство",
+      "slug": "kadrovoe-deloproizvodstvo"
+    },
+    {
+      "id_cat": 693378,
+      "name": "Контроль качества и стандартизация",
+      "slug": "kontrol-kachestva-i-standartizatsiya"
+    },
+    {
+      "id_cat": 602183,
+      "name": "Краткосрочные курсы",
+      "slug": "kratkosrochnye-kursy"
+    },
+    {
+      "id_cat": 527776,
+      "name": "Государственное и муниципальное управление",
+      "slug": "gosudarstvennoe-i-munitsipalnoe-upravlenie"
+    },
+    {
+      "id_cat": 589818,
+      "name": "ДОПОГ",
+      "slug": "dopog"
+    },
+    {
+      "id_cat": 328123,
+      "name": "Дезинфекция и дезинсекция",
+      "slug": "dezinfektsiya-i-dezinsektsiya"
+    },
+    {
+      "id_cat": 951474,
+      "name": "Делопроизводство и документооборот",
+      "slug": "deloproizvodstvo-i-dokumentooborot"
+    },
+    {
+      "id_cat": 715077,
+      "name": "Дизайн",
+      "slug": "dizayn"
+    },
+    {
+      "id_cat": 116825,
+      "name": "Должности руководителей",
+      "slug": "dolzhnosti-rukovoditeley"
+    },
+    {
+      "id_cat": 821624,
+      "name": "Дорожное строительство",
+      "slug": "dorozhnoe-stroitelstvo"
+    },
+    {
+      "id_cat": 835673,
+      "name": "ЖКХ и городское хозяйство",
+      "slug": "zhkh-i-gorodskoe-hozyaystvo"
+    },
+    {
+      "id_cat": 534188,
+      "name": "Агрономия",
+      "slug": "agronomiya"
+    },
+    {
+      "id_cat": 133785,
+      "name": "Вентиляция и кондиционирование",
+      "slug": "ventilyatsiya-i-konditsionirovanie"
+    },
+    {
+      "id_cat": 664198,
+      "name": "Водоснабжение и водоотведение",
+      "slug": "vodosnabzhenie-i-vodootvedenie"
+    }
+  ]
+}

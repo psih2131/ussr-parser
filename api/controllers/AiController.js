@@ -42,6 +42,19 @@ class AiController {
     }
   }
 
+  async enrichRabSpecCount(req, res, next) {
+    try {
+      const status = await this.aiService.enrichAllRabSpec(this.parseEnrichCount(req.params.count));
+
+      return res.status(200).json({
+        success: true,
+        data: status,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async enrichProfPere(req, res, next) {
     try {
       const { data, id } = req.body;
@@ -68,6 +81,19 @@ class AiController {
   async enrichProfPereAll(req, res, next) {
     try {
       const status = await this.aiService.enrichAllProfPere();
+
+      return res.status(200).json({
+        success: true,
+        data: status,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async enrichProfPereCount(req, res, next) {
+    try {
+      const status = await this.aiService.enrichAllProfPere(this.parseEnrichCount(req.params.count));
 
       return res.status(200).json({
         success: true,
@@ -112,6 +138,27 @@ class AiController {
     } catch (error) {
       next(error);
     }
+  }
+
+  async enrichPovKvalCount(req, res, next) {
+    try {
+      const status = await this.aiService.enrichAllPovKval(this.parseEnrichCount(req.params.count));
+
+      return res.status(200).json({
+        success: true,
+        data: status,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  parseEnrichCount(value) {
+    const count = Number(value);
+    if (!Number.isInteger(count) || count < 1) {
+      throw ApiErrors.BadRequest('Количество должно быть целым числом от 1');
+    }
+    return count;
   }
 
   async getEnrichStatus(req, res, next) {

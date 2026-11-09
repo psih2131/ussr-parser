@@ -1,8 +1,71 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import RabSpecRepository from '../../repositories/parser/rab_spec.js';
 import ProfPereRepository from '../../repositories/parser/prof_pere.js';
 import PovKvalRepository from '../../repositories/parser/pov_kval.js';
 import ApiErrors from '../exeptions/apiErrors.js';
 import OpenAI from "openai";
+
+const categoryDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../parser/data/category');
+
+const loadCategoryList = (file, key) => {
+    const data = JSON.parse(fs.readFileSync(path.join(categoryDir, file), 'utf8'));
+    return data[key];
+};
+
+const RAB_CATEGORIES = loadCategoryList('rab.json', 'professions');
+const PROF_CATEGORIES = loadCategoryList('prof.json', 'categories');
+const KVAL_CATEGORIES = loadCategoryList('kval.json', 'categories');
+
+const categoryPrompt = (items) => {
+    const list = items
+        .map((item) => `                - ${item.id_cat} | ${item.name} | ${item.slug}`)
+        .join('\n');
+
+    return `
+                Отдельно определи категорию специализации и добавь поле верхнего уровня category (его не было во входе — это исключение из правила «ключи не добавляй»):
+                {
+                  "value": { "id_cat": number, "name": string, "slug": string } | null,
+                  "weight": 17,
+                  "description": "Категория специализации"
+                }
+
+                Техзадание для category:
+                - Название специализации бери из title.value. Если title пустой — из seo.value.title.
+                - Точного совпадения названия специализации с названием категории не требуется и не ищи его. Категория — общая группа, специализация — конкретная программа внутри неё. Слова в названиях могут быть совсем разными.
+                - Подбирай только по смыслу: к какой сфере, профессии или отрасли относится программа. «Электромонтер по ремонту электрооборудования» подходит к «Электромонтер», «Главный бухгалтер» — к «Бухгалтерский учет», даже если таких слов в категории нет.
+                - Если по смыслу подходит одна категория из списка — ставь её. Если одинаково подходят несколько или по смыслу не подходит ни одна — value: null. Случайную и просто похожую по словам не ставь.
+                - В value скопируй id_cat, name и slug выбранной строки символ в символ. Числа, название и slug не меняй и не придумывай вне списка.
+                - Категория одна или null. Не массив.
+
+                Список категорий (id_cat | name | slug):
+${list}`;
+};
+
+const RAB_CATEGORY_PROMPT = categoryPrompt(RAB_CATEGORIES);
+const PROF_CATEGORY_PROMPT = categoryPrompt(PROF_CATEGORIES);
+const KVAL_CATEGORY_PROMPT = categoryPrompt(KVAL_CATEGORIES);
+
+const bindCategory = (aiData, catalog) => {
+    if (!aiData || typeof aiData !== 'object' || Array.isArray(aiData)) return aiData;
+
+    const byId = new Map(catalog.map((item) => [item.id_cat, item]));
+    const byName = new Map(catalog.map((item) => [item.name, item]));
+    const raw = aiData.category?.value;
+    const match = raw && typeof raw === 'object'
+        ? byId.get(Number(raw.id_cat)) || byName.get(String(raw.name || '').trim()) || null
+        : null;
+
+    aiData.category = {
+        value: match
+            ? { id_cat: match.id_cat, name: match.name, slug: match.slug }
+            : null,
+        weight: 17,
+        description: 'Категория специализации',
+    };
+    return aiData;
+};
 
 const parseAiJson = (content) => {
     const text = String(content).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
@@ -46,7 +109,7 @@ const FOR_WHO_PROMPT = `
                 - Не выдумывай аудитории «с потолка» и не подставляй чужие примеры, не связанные с этой программой.
                 - На разных курсах списки должны отличаться; один и тот же набор на все страницы — ошибка.
                 - Без описаний, без точек, без длинных фраз. Только короткий title.
-                - Другие новые ключи верхнего уровня, кроме what_waiting_for и for_who, не добавляй.`;
+                - Другие новые ключи верхнего уровня, кроме what_waiting_for, for_who и category, не добавляй.`;
 
 const NO_CITY_PROMPT = `
                 Правило по городам (обязательно для всех переписываемых и новых полей):
@@ -98,14 +161,14 @@ class AiService {
         };
     }
 
-    async enrichAllRabSpec() {
+    async enrichAllRabSpec(limit = null) {
         if (this.statusLoad === 'loading') {
             return this.getStatus();
         }
 
         this.statusLoad = 'loading';
 
-        this.runEnrichAll()
+        this.runEnrichAll(limit)
             .then(() => {
                 this.statusLoad = 'everything is loaded';
             })
@@ -117,14 +180,14 @@ class AiService {
         return this.getStatus();
     }
 
-    async enrichAllProfPere() {
+    async enrichAllProfPere(limit = null) {
         if (this.profPereStatusLoad === 'loading') {
             return this.getProfPereStatus();
         }
 
         this.profPereStatusLoad = 'loading';
 
-        this.runEnrichAllProfPere()
+        this.runEnrichAllProfPere(limit)
             .then(() => {
                 this.profPereStatusLoad = 'everything is loaded';
             })
@@ -136,14 +199,14 @@ class AiService {
         return this.getProfPereStatus();
     }
 
-    async enrichAllPovKval() {
+    async enrichAllPovKval(limit = null) {
         if (this.povKvalStatusLoad === 'loading') {
             return this.getPovKvalStatus();
         }
 
         this.povKvalStatusLoad = 'loading';
 
-        this.runEnrichAllPovKval()
+        this.runEnrichAllPovKval(limit)
             .then(() => {
                 this.povKvalStatusLoad = 'everything is loaded';
             })
@@ -155,41 +218,33 @@ class AiService {
         return this.getPovKvalStatus();
     }
 
-    async runEnrichAll() {
+    async runEnrichAll(limit = null) {
         const posts = await this.rabSpecRepository.getAllWithPostData();
-
-        for (const post of posts) {
-            if (post.post_data == null || post.post_data === '') continue;
-            try {
-                await this.deepseekRequest(post.id, post.post_data);
-            } catch (error) {
-                console.error(`[ai] пост ${post.id}:`, error.message);
-            }
-        }
+        await this.enrichPosts(posts, limit, (id, data) => this.deepseekRequest(id, data), 'пост');
     }
 
-    async runEnrichAllProfPere() {
+    async runEnrichAllProfPere(limit = null) {
         const posts = await this.profPereRepository.getAllWithPostData();
-
-        for (const post of posts) {
-            if (post.post_data == null || post.post_data === '') continue;
-            try {
-                await this.deepseekRequestProfPere(post.id, post.post_data);
-            } catch (error) {
-                console.error(`[ai] prof-pere пост ${post.id}:`, error.message);
-            }
-        }
+        await this.enrichPosts(posts, limit, (id, data) => this.deepseekRequestProfPere(id, data), 'prof-pere пост');
     }
 
-    async runEnrichAllPovKval() {
+    async runEnrichAllPovKval(limit = null) {
         const posts = await this.povKvalRepository.getAllWithPostData();
+        await this.enrichPosts(posts, limit, (id, data) => this.deepseekRequestPovKval(id, data), 'pov-kval пост');
+    }
+
+    async enrichPosts(posts, limit, request, label) {
+        let processed = 0;
 
         for (const post of posts) {
             if (post.post_data == null || post.post_data === '') continue;
+            if (limit != null && processed >= limit) break;
+
+            processed += 1;
             try {
-                await this.deepseekRequestPovKval(post.id, post.post_data);
+                await request(post.id, post.post_data);
             } catch (error) {
-                console.error(`[ai] pov-kval пост ${post.id}:`, error.message);
+                console.error(`[ai] ${label} ${post.id}:`, error.message);
             }
         }
     }
@@ -206,7 +261,7 @@ class AiService {
                 "content": `Ты редактор текстов страниц рабочих специальностей. На входе один JSON страницы. Верни только валидный JSON, без markdown и без пояснений.
 
                 Каждое поле верхнего уровня имеет вид { value, weight, description }.
-                weight и description не меняй ни у одного поля. Ключи не добавляй и не удаляй, кроме обязательных новых полей what_waiting_for и for_who. null и пустые массивы оставь как есть.
+                weight и description не меняй ни у одного поля. Ключи не добавляй и не удаляй, кроме обязательных новых полей what_waiting_for, for_who и category. null и пустые массивы оставь как есть.
 
                 Ключевые слова бери только из исходного текста: название профессии, «обучение», «курсы», документы (удостоверение, свидетельство, корочка), формат (дистанционно, очно, практика), разряд, цену. Город в ключевые слова не включай и в переписанном тексте не оставляй (кроме таблиц в seo_text — см. правило по городам). Новые ключевые темы не придумывай. Эти слова в переписанном тексте оставь. Название профессии склоняй правильно.
 
@@ -235,13 +290,14 @@ class AiService {
                 - training целиком
                 - tariffs целиком
                 - popular, recommended, recommend, price_variants целиком
-${EXTRA_AI_FIELDS_PROMPT}`
+${EXTRA_AI_FIELDS_PROMPT}
+${RAB_CATEGORY_PROMPT}`
             },
             {
                 "role": "user",
                 "content": `${JSON.stringify(data)}
 
-Перед ответом проверь: переписаны все элементы faq.value от первого до последнего, весь текст seo_text.value и footer_text.value, title.value, seo.value.title, og_title, og_description и meta_description. Совпадение предложения с источником — ошибка. Запрещённые поля вставлены без изменений. Поле what_waiting_for есть, в нём ровно 5 карточек. Поле for_who есть, в нём от 6 до 10 коротких title. В переписанных полях нет конкретного города (кроме сравнительных таблиц в seo_text). Везде вместо НЦПО стоит УЦЦР.`
+Перед ответом проверь: переписаны все элементы faq.value от первого до последнего, весь текст seo_text.value и footer_text.value, title.value, seo.value.title, og_title, og_description и meta_description. Совпадение предложения с источником — ошибка. Запрещённые поля вставлены без изменений. Поле what_waiting_for есть, в нём ровно 5 карточек. Поле for_who есть, в нём от 6 до 10 коротких title. В переписанных полях нет конкретного города (кроме сравнительных таблиц в seo_text). Везде вместо НЦПО стоит УЦЦР. Поле category есть: value — одна категория из переданного списка (id_cat, name, slug без изменений) либо null, если специализация ни к одной категории не подходит.`
             }
         ],
         "model": "grok-3-latest",
@@ -276,6 +332,7 @@ ${EXTRA_AI_FIELDS_PROMPT}`
             throw ApiErrors.BadRequest('Нейросеть вернула не JSON');
         }
 
+        bindCategory(aiData, RAB_CATEGORIES);
         const updated = await this.rabSpecRepository.updateAiData(id, aiData);
         if (!updated) {
             throw ApiErrors.NotFound('Пост не найден');
@@ -296,7 +353,7 @@ ${EXTRA_AI_FIELDS_PROMPT}`
                         content: `Ты редактор текстов страниц рабочих специальностей. На входе один JSON страницы. Верни только валидный JSON, без markdown и без пояснений.
 
                 Каждое поле верхнего уровня имеет вид { value, weight, description }.
-                weight и description не меняй ни у одного поля. Ключи не добавляй и не удаляй, кроме обязательных новых полей what_waiting_for и for_who. null и пустые массивы оставь как есть.
+                weight и description не меняй ни у одного поля. Ключи не добавляй и не удаляй, кроме обязательных новых полей what_waiting_for, for_who и category. null и пустые массивы оставь как есть.
 
                 Ключевые слова бери только из исходного текста: название профессии, «обучение», «курсы», документы (удостоверение, свидетельство, корочка), формат (дистанционно, очно, практика), разряд, цену. Город в ключевые слова не включай и в переписанном тексте не оставляй (кроме таблиц в seo_text — см. правило по городам). Новые ключевые темы не придумывай. Эти слова в переписанном тексте оставь. Название профессии склоняй правильно.
 
@@ -325,13 +382,14 @@ ${EXTRA_AI_FIELDS_PROMPT}`
                 - training целиком
                 - tariffs целиком
                 - popular, recommended, recommend, price_variants целиком
-${EXTRA_AI_FIELDS_PROMPT}`
+${EXTRA_AI_FIELDS_PROMPT}
+${RAB_CATEGORY_PROMPT}`
                     },
                     {
                         role: "user",
                         content: `${JSON.stringify(data)}
 
-Перед ответом проверь: переписаны все элементы faq.value от первого до последнего, весь текст seo_text.value и footer_text.value, title.value, seo.value.title, og_title, og_description и meta_description. Совпадение предложения с источником — ошибка. Запрещённые поля вставлены без изменений. Поле what_waiting_for есть, в нём ровно 5 карточек. Поле for_who есть, в нём от 6 до 10 коротких title. В переписанных полях нет конкретного города (кроме сравнительных таблиц в seo_text). Везде вместо НЦПО стоит УЦЦР.`
+Перед ответом проверь: переписаны все элементы faq.value от первого до последнего, весь текст seo_text.value и footer_text.value, title.value, seo.value.title, og_title, og_description и meta_description. Совпадение предложения с источником — ошибка. Запрещённые поля вставлены без изменений. Поле what_waiting_for есть, в нём ровно 5 карточек. Поле for_who есть, в нём от 6 до 10 коротких title. В переписанных полях нет конкретного города (кроме сравнительных таблиц в seo_text). Везде вместо НЦПО стоит УЦЦР. Поле category есть: value — одна категория из переданного списка (id_cat, name, slug без изменений) либо null, если специализация ни к одной категории не подходит.`
                     }
                 ],
                 model: "deepseek-flash",
@@ -362,6 +420,7 @@ ${EXTRA_AI_FIELDS_PROMPT}`
             throw ApiErrors.BadRequest('Нейросеть вернула не JSON');
         }
 
+        bindCategory(aiData, RAB_CATEGORIES);
         const updated = await this.rabSpecRepository.updateAiData(id, aiData);
         if (!updated) {
             throw ApiErrors.NotFound('Пост не найден');
@@ -380,9 +439,9 @@ ${EXTRA_AI_FIELDS_PROMPT}`
                         content: `Ты редактор текстов страниц профессиональной переподготовки. На входе один JSON страницы. Верни только валидный JSON, без markdown и без пояснений.
 
                 Каждое поле верхнего уровня имеет вид { value, weight, description }.
-                weight и description не меняй ни у одного поля. Ключи не добавляй и не удаляй, кроме обязательных новых полей what_waiting_for и for_who. null и пустые массивы оставь как есть.
+                weight и description не меняй ни у одного поля. Ключи не добавляй и не удаляй, кроме обязательных новых полей what_waiting_for, for_who и category. null и пустые массивы оставь как есть.
 
-                Ключевые слова бери только из исходного текста: название программы, «обучение», «курсы», «переподготовка», документы (диплом, удостоверение, свидетельство), формат (дистанционно, очно, практика), цену. Город в ключевые слова не включай и в переписанном тексте не оставляй (кроме таблиц в seo_text — см. правило по городам). Новые ключевые темы не придумывай. Эти слова в переписанном тексте оставь. Название программы склоняй правильно.
+                Ключевые слова бери только из исходного текста: название программы, «обучение», «курсы», «переподготовка», документы (диплом, удостоверение, свидетельство), формат (дистанционно, очно, практика), цену. Город в ключевые слова не включай и в переписанном тексте не оставляй (кроме таблиц в seo_text — см. правило по городам). Новые ключевые темы не придумывай. Эти слова в переписанном тексте оставь. Название программы склоняй правильно. Категорию бери только из списка профессиональной переподготовки ниже.
 
                 Перепиши заново каждое предложение в полях ниже. Формулировку меняй целиком. Замена одного слова («Обучение» на «Курсы») — это не переписывание, такой ответ не принимается. Дословное предложение из источника — ошибка. Ответ, где изменены только первые абзацы, а хвост скопирован, — ошибка.
                 - title.value — весь текст
@@ -409,13 +468,14 @@ ${EXTRA_AI_FIELDS_PROMPT}`
                 - training целиком
                 - tariffs целиком
                 - popular, recommended, recommend, price_variants целиком
-${EXTRA_AI_FIELDS_PROMPT}`
+${EXTRA_AI_FIELDS_PROMPT}
+${PROF_CATEGORY_PROMPT}`
                     },
                     {
                         role: "user",
                         content: `${JSON.stringify(data)}
 
-Перед ответом проверь: переписаны все элементы faq.value от первого до последнего, весь текст seo_text.value и footer_text.value, title.value, seo.value.title, og_title, og_description и meta_description. Совпадение предложения с источником — ошибка. Запрещённые поля вставлены без изменений. Поле what_waiting_for есть, в нём ровно 5 карточек. Поле for_who есть, в нём от 6 до 10 коротких title. В переписанных полях нет конкретного города (кроме сравнительных таблиц в seo_text). Везде вместо НЦПО стоит УЦЦР.`
+Перед ответом проверь: переписаны все элементы faq.value от первого до последнего, весь текст seo_text.value и footer_text.value, title.value, seo.value.title, og_title, og_description и meta_description. Совпадение предложения с источником — ошибка. Запрещённые поля вставлены без изменений. Поле what_waiting_for есть, в нём ровно 5 карточек. Поле for_who есть, в нём от 6 до 10 коротких title. В переписанных полях нет конкретного города (кроме сравнительных таблиц в seo_text). Везде вместо НЦПО стоит УЦЦР. Поле category есть: value — одна категория из переданного списка (id_cat, name, slug без изменений) либо null, если специализация ни к одной категории не подходит.`
                     }
                 ],
                 model: "deepseek-flash",
@@ -446,6 +506,7 @@ ${EXTRA_AI_FIELDS_PROMPT}`
             throw ApiErrors.BadRequest('Нейросеть вернула не JSON');
         }
 
+        bindCategory(aiData, PROF_CATEGORIES);
         const updated = await this.profPereRepository.updateAiData(id, aiData);
         if (!updated) {
             throw ApiErrors.NotFound('Пост не найден');
@@ -464,9 +525,9 @@ ${EXTRA_AI_FIELDS_PROMPT}`
                         content: `Ты редактор текстов страниц повышения квалификации. На входе один JSON страницы. Верни только валидный JSON, без markdown и без пояснений.
 
                 Каждое поле верхнего уровня имеет вид { value, weight, description }.
-                weight и description не меняй ни у одного поля. Ключи не добавляй и не удаляй, кроме обязательных новых полей what_waiting_for и for_who. null и пустые массивы оставь как есть.
+                weight и description не меняй ни у одного поля. Ключи не добавляй и не удаляй, кроме обязательных новых полей what_waiting_for, for_who и category. null и пустые массивы оставь как есть.
 
-                Ключевые слова бери только из исходного текста: название программы, «обучение», «курсы», «повышение квалификации», документы (удостоверение, свидетельство), формат (дистанционно, очно, практика), цену. Город в ключевые слова не включай и в переписанном тексте не оставляй (кроме таблиц в seo_text — см. правило по городам). Новые ключевые темы не придумывай. Эти слова в переписанном тексте оставь. Название программы склоняй правильно.
+                Ключевые слова бери только из исходного текста: название программы, «обучение», «курсы», «повышение квалификации», документы (удостоверение, свидетельство), формат (дистанционно, очно, практика), цену. Город в ключевые слова не включай и в переписанном тексте не оставляй (кроме таблиц в seo_text — см. правило по городам). Новые ключевые темы не придумывай. Эти слова в переписанном тексте оставь. Название программы склоняй правильно. Категорию бери только из списка повышения квалификации ниже.
 
                 Перепиши заново каждое предложение в полях ниже. Формулировку меняй целиком. Замена одного слова («Обучение» на «Курсы») — это не переписывание, такой ответ не принимается. Дословное предложение из источника — ошибка. Ответ, где изменены только первые абзацы, а хвост скопирован, — ошибка.
                 - title.value — весь текст
@@ -493,13 +554,14 @@ ${EXTRA_AI_FIELDS_PROMPT}`
                 - training целиком
                 - tariffs целиком
                 - popular, recommended, recommend, price_variants целиком
-${EXTRA_AI_FIELDS_PROMPT}`
+${EXTRA_AI_FIELDS_PROMPT}
+${KVAL_CATEGORY_PROMPT}`
                     },
                     {
                         role: "user",
                         content: `${JSON.stringify(data)}
 
-Перед ответом проверь: переписаны все элементы faq.value от первого до последнего, весь текст seo_text.value и footer_text.value, title.value, seo.value.title, og_title, og_description и meta_description. Совпадение предложения с источником — ошибка. Запрещённые поля вставлены без изменений. Поле what_waiting_for есть, в нём ровно 5 карточек. Поле for_who есть, в нём от 6 до 10 коротких title. В переписанных полях нет конкретного города (кроме сравнительных таблиц в seo_text). Везде вместо НЦПО стоит УЦЦР.`
+Перед ответом проверь: переписаны все элементы faq.value от первого до последнего, весь текст seo_text.value и footer_text.value, title.value, seo.value.title, og_title, og_description и meta_description. Совпадение предложения с источником — ошибка. Запрещённые поля вставлены без изменений. Поле what_waiting_for есть, в нём ровно 5 карточек. Поле for_who есть, в нём от 6 до 10 коротких title. В переписанных полях нет конкретного города (кроме сравнительных таблиц в seo_text). Везде вместо НЦПО стоит УЦЦР. Поле category есть: value — одна категория из переданного списка (id_cat, name, slug без изменений) либо null, если специализация ни к одной категории не подходит.`
                     }
                 ],
                 model: "deepseek-flash",
@@ -530,6 +592,7 @@ ${EXTRA_AI_FIELDS_PROMPT}`
             throw ApiErrors.BadRequest('Нейросеть вернула не JSON');
         }
 
+        bindCategory(aiData, KVAL_CATEGORIES);
         const updated = await this.povKvalRepository.updateAiData(id, aiData);
         if (!updated) {
             throw ApiErrors.NotFound('Пост не найден');

@@ -1,0 +1,309 @@
+{
+  "categories": [
+    {
+      "id_cat": 308759,
+      "name": "Торговля и товароведение",
+      "slug": "torgovlya-i-tovarovedenie"
+    },
+    {
+      "id_cat": 889104,
+      "name": "Транспорт",
+      "slug": "transport"
+    },
+    {
+      "id_cat": 607187,
+      "name": "Управление и администрирование",
+      "slug": "upravlenie-i-administrirovanie"
+    },
+    {
+      "id_cat": 956129,
+      "name": "Управление персоналом и HR",
+      "slug": "upravlenie-personalom-i-hr"
+    },
+    {
+      "id_cat": 505069,
+      "name": "Управление проектами",
+      "slug": "upravlenie-proektami"
+    },
+    {
+      "id_cat": 797877,
+      "name": "Химическая промышленность и технология",
+      "slug": "himicheskaya-promyshlennost-i-tehnologiya"
+    },
+    {
+      "id_cat": 823017,
+      "name": "Экология и природопользование",
+      "slug": "ekologiya-i-prirodopolzovanie"
+    },
+    {
+      "id_cat": 990752,
+      "name": "Экономика и финансы",
+      "slug": "ekonomika-i-finansy"
+    },
+    {
+      "id_cat": 819820,
+      "name": "Экспертиза",
+      "slug": "ekspertiza"
+    },
+    {
+      "id_cat": 871622,
+      "name": "Электротехника и энергетика",
+      "slug": "elektrotehnika-i-energetika"
+    },
+    {
+      "id_cat": 961343,
+      "name": "Юриспруденция",
+      "slug": "yurisprudentsiya"
+    },
+    {
+      "id_cat": 113463,
+      "name": "Психология и психотерапия",
+      "slug": "psihologiya-i-psihoterapiya"
+    },
+    {
+      "id_cat": 240504,
+      "name": "РЖД",
+      "slug": "rzhd"
+    },
+    {
+      "id_cat": 697072,
+      "name": "Реставрация",
+      "slug": "restavratsiya"
+    },
+    {
+      "id_cat": 108732,
+      "name": "Связь и телекоммуникации",
+      "slug": "svyaz-i-telekommunikatsii"
+    },
+    {
+      "id_cat": 721307,
+      "name": "Сельское хозяйство",
+      "slug": "selskoe-hozyaystvo"
+    },
+    {
+      "id_cat": 248709,
+      "name": "Социальная работа",
+      "slug": "sotsialnaya-rabota"
+    },
+    {
+      "id_cat": 589289,
+      "name": "Спортивная сфера",
+      "slug": "sportivnaya-sfera"
+    },
+    {
+      "id_cat": 218116,
+      "name": "Строительство",
+      "slug": "stroitelstvo"
+    },
+    {
+      "id_cat": 137794,
+      "name": "Сфера услуг",
+      "slug": "sfera-uslug"
+    },
+    {
+      "id_cat": 321595,
+      "name": "Теплоэнергетика и теплотехника",
+      "slug": "teploenergetika-i-teplotehnika"
+    },
+    {
+      "id_cat": 808977,
+      "name": "Метеорология",
+      "slug": "meteorologiya"
+    },
+    {
+      "id_cat": 889791,
+      "name": "Научно-исследовательская деятельность",
+      "slug": "nauchno-issledovatelskaya-deyatelnost"
+    },
+    {
+      "id_cat": 322167,
+      "name": "Недвижимость",
+      "slug": "nedvizhimost"
+    },
+    {
+      "id_cat": 691500,
+      "name": "Нефтегазовое дело",
+      "slug": "neftegazovoe-delo"
+    },
+    {
+      "id_cat": 119707,
+      "name": "Оценочная деятельность",
+      "slug": "otsenochnaya-deyatelnost"
+    },
+    {
+      "id_cat": 479065,
+      "name": "Пищевая промышленность",
+      "slug": "pischevaya-promyshlennost"
+    },
+    {
+      "id_cat": 754824,
+      "name": "Пожарная безопасность",
+      "slug": "pozharnaya-bezopasnost"
+    },
+    {
+      "id_cat": 258070,
+      "name": "Проектирование",
+      "slug": "proektirovanie"
+    },
+    {
+      "id_cat": 442848,
+      "name": "Производственная безопасность",
+      "slug": "proizvodstvennaya-bezopasnost"
+    },
+    {
+      "id_cat": 434803,
+      "name": "Производство и технологии",
+      "slug": "proizvodstvo-i-tehnologii"
+    },
+    {
+      "id_cat": 684541,
+      "name": "Кадровое делопроизводство",
+      "slug": "kadrovoe-deloproizvodstvo"
+    },
+    {
+      "id_cat": 895490,
+      "name": "Контроль качества и стандартизация",
+      "slug": "kontrol-kachestva-i-standartizatsiya"
+    },
+    {
+      "id_cat": 563085,
+      "name": "Культура и искусство",
+      "slug": "kultura-i-iskusstvo"
+    },
+    {
+      "id_cat": 346957,
+      "name": "Легкая промышленность",
+      "slug": "legkaya-promyshlennost"
+    },
+    {
+      "id_cat": 443989,
+      "name": "Логистика и снабжение",
+      "slug": "logistika-i-snabzhenie"
+    },
+    {
+      "id_cat": 461571,
+      "name": "Маркетинг, реклама и PR",
+      "slug": "marketing-reklama-i-pr"
+    },
+    {
+      "id_cat": 370764,
+      "name": "Машиностроение",
+      "slug": "mashinostroenie"
+    },
+    {
+      "id_cat": 887751,
+      "name": "Медицина и здравоохранение",
+      "slug": "meditsina-i-zdravoohranenie"
+    },
+    {
+      "id_cat": 535259,
+      "name": "Менеджмент",
+      "slug": "menedzhment"
+    },
+    {
+      "id_cat": 894545,
+      "name": "Металлургия",
+      "slug": "metallurgiya"
+    },
+    {
+      "id_cat": 552716,
+      "name": "Государственное и муниципальное управление",
+      "slug": "gosudarstvennoe-i-munitsipalnoe-upravlenie"
+    },
+    {
+      "id_cat": 609019,
+      "name": "Делопроизводство и документооборот",
+      "slug": "deloproizvodstvo-i-dokumentooborot"
+    },
+    {
+      "id_cat": 503355,
+      "name": "Дизайн",
+      "slug": "dizayn"
+    },
+    {
+      "id_cat": 223110,
+      "name": "ЖКХ и городское хозяйство",
+      "slug": "zhkh-i-gorodskoe-hozyaystvo"
+    },
+    {
+      "id_cat": 314008,
+      "name": "Журналистика и СМИ",
+      "slug": "zhurnalistika-i-smi"
+    },
+    {
+      "id_cat": 529887,
+      "name": "Закупочная деятельность",
+      "slug": "zakupochnaya-deyatelnost"
+    },
+    {
+      "id_cat": 931016,
+      "name": "Инженерам",
+      "slug": "inzheneram"
+    },
+    {
+      "id_cat": 219612,
+      "name": "Инженерно-технические работники",
+      "slug": "inzhenerno-tehnicheskie-rabotniki"
+    },
+    {
+      "id_cat": 212623,
+      "name": "Инженерные системы",
+      "slug": "inzhenernye-sistemy"
+    },
+    {
+      "id_cat": 681380,
+      "name": "Информационные технологии",
+      "slug": "informatsionnye-tehnologii"
+    },
+    {
+      "id_cat": 624340,
+      "name": "Автоматизация",
+      "slug": "avtomatizatsiya"
+    },
+    {
+      "id_cat": 736315,
+      "name": "Администратор",
+      "slug": "administrator"
+    },
+    {
+      "id_cat": 419429,
+      "name": "БДД",
+      "slug": "bdd"
+    },
+    {
+      "id_cat": 623142,
+      "name": "Банковское дело",
+      "slug": "bankovskoe-delo"
+    },
+    {
+      "id_cat": 247461,
+      "name": "Бухгалтерский учет",
+      "slug": "buhgalterskiy-uchet"
+    },
+    {
+      "id_cat": 776898,
+      "name": "ГО и ЧС",
+      "slug": "go-i-chs"
+    },
+    {
+      "id_cat": 735096,
+      "name": "Геодезия",
+      "slug": "geodeziya"
+    },
+    {
+      "id_cat": 416366,
+      "name": "Геология",
+      "slug": "geologiya"
+    },
+    {
+      "id_cat": 308420,
+      "name": "Горное дело",
+      "slug": "gornoe-delo"
+    },
+    {
+      "id_cat": 642404,
+      "name": "Гостиничное дело и туризм",
+      "slug": "gostinichnoe-delo-i-turizm"
+    }
+  ]
+}

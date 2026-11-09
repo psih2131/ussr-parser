@@ -1,0 +1,524 @@
+{
+  "professions": [
+    {
+      "id_cat": 136641,
+      "name": "Электромеханик",
+      "slug": "elektromehanik"
+    },
+    {
+      "id_cat": 746534,
+      "name": "Электромонтажник",
+      "slug": "elektromontazhnik"
+    },
+    {
+      "id_cat": 590241,
+      "name": "Электромонтер",
+      "slug": "elektromonter"
+    },
+    {
+      "id_cat": 379441,
+      "name": "Электрослесарь",
+      "slug": "elektroslesar"
+    },
+    {
+      "id_cat": 721283,
+      "name": "Уборщик",
+      "slug": "uborschik"
+    },
+    {
+      "id_cat": 555923,
+      "name": "Укладчик",
+      "slug": "ukladchik"
+    },
+    {
+      "id_cat": 558874,
+      "name": "Упаковщик",
+      "slug": "upakovschik"
+    },
+    {
+      "id_cat": 668425,
+      "name": "Установщик",
+      "slug": "ustanovschik"
+    },
+    {
+      "id_cat": 710660,
+      "name": "Формовщик",
+      "slug": "formovschik"
+    },
+    {
+      "id_cat": 543596,
+      "name": "Фрезеровщик",
+      "slug": "frezerovschik"
+    },
+    {
+      "id_cat": 734694,
+      "name": "Чистильщик",
+      "slug": "chistilschik"
+    },
+    {
+      "id_cat": 443801,
+      "name": "Шлифовщик",
+      "slug": "shlifovschik"
+    },
+    {
+      "id_cat": 211647,
+      "name": "Штамповщик",
+      "slug": "shtampovschik"
+    },
+    {
+      "id_cat": 830519,
+      "name": "Электрогазосварщик",
+      "slug": "elektrogazosvarschik"
+    },
+    {
+      "id_cat": 980874,
+      "name": "Сборщик",
+      "slug": "sborschik"
+    },
+    {
+      "id_cat": 574089,
+      "name": "Сварщик",
+      "slug": "svarschik"
+    },
+    {
+      "id_cat": 123675,
+      "name": "Слесарь",
+      "slug": "slesar"
+    },
+    {
+      "id_cat": 545120,
+      "name": "Сортировщик",
+      "slug": "sortirovschik"
+    },
+    {
+      "id_cat": 892419,
+      "name": "Составитель",
+      "slug": "sostavitel"
+    },
+    {
+      "id_cat": 734210,
+      "name": "Станочник",
+      "slug": "stanochnik"
+    },
+    {
+      "id_cat": 747120,
+      "name": "Сушильщик",
+      "slug": "sushilschik"
+    },
+    {
+      "id_cat": 155073,
+      "name": "Съемщик",
+      "slug": "semschik"
+    },
+    {
+      "id_cat": 938844,
+      "name": "Токарь",
+      "slug": "tokar"
+    },
+    {
+      "id_cat": 366069,
+      "name": "Травильщик",
+      "slug": "travilschik"
+    },
+    {
+      "id_cat": 525404,
+      "name": "Продавец",
+      "slug": "prodavets"
+    },
+    {
+      "id_cat": 478365,
+      "name": "Пропитчик",
+      "slug": "propitchik"
+    },
+    {
+      "id_cat": 918028,
+      "name": "Профессии различных отраслей",
+      "slug": "professii-razlichnyh-otrasley"
+    },
+    {
+      "id_cat": 733937,
+      "name": "Разметчик",
+      "slug": "razmetchik"
+    },
+    {
+      "id_cat": 708234,
+      "name": "Разнорабочие",
+      "slug": "raznorabochie"
+    },
+    {
+      "id_cat": 554990,
+      "name": "Регулировщик",
+      "slug": "regulirovschik"
+    },
+    {
+      "id_cat": 825202,
+      "name": "Резчик",
+      "slug": "rezchik"
+    },
+    {
+      "id_cat": 390601,
+      "name": "Ремонт",
+      "slug": "remont"
+    },
+    {
+      "id_cat": 635025,
+      "name": "Ремонтировщик",
+      "slug": "remontirovschik"
+    },
+    {
+      "id_cat": 951783,
+      "name": "Реставратор",
+      "slug": "restavrator"
+    },
+    {
+      "id_cat": 668246,
+      "name": "Печатник",
+      "slug": "pechatnik"
+    },
+    {
+      "id_cat": 687879,
+      "name": "Печевой",
+      "slug": "pechevoy"
+    },
+    {
+      "id_cat": 260694,
+      "name": "Плавильщик",
+      "slug": "plavilschik"
+    },
+    {
+      "id_cat": 138007,
+      "name": "Повар",
+      "slug": "povar"
+    },
+    {
+      "id_cat": 560838,
+      "name": "Подручный",
+      "slug": "podruchnyy"
+    },
+    {
+      "id_cat": 283337,
+      "name": "Полировщик",
+      "slug": "polirovschik"
+    },
+    {
+      "id_cat": 273101,
+      "name": "Помощник",
+      "slug": "pomoschnik"
+    },
+    {
+      "id_cat": 391687,
+      "name": "Прессовщик",
+      "slug": "pressovschik"
+    },
+    {
+      "id_cat": 872580,
+      "name": "Приготовитель",
+      "slug": "prigotovitel"
+    },
+    {
+      "id_cat": 289124,
+      "name": "Приемщик",
+      "slug": "priemschik"
+    },
+    {
+      "id_cat": 467898,
+      "name": "Накатчик",
+      "slug": "nakatchik"
+    },
+    {
+      "id_cat": 519750,
+      "name": "Наладчик",
+      "slug": "naladchik"
+    },
+    {
+      "id_cat": 578500,
+      "name": "Намотчик",
+      "slug": "namotchik"
+    },
+    {
+      "id_cat": 973412,
+      "name": "Обжигальщик",
+      "slug": "obzhigalschik"
+    },
+    {
+      "id_cat": 113579,
+      "name": "Облицовщик",
+      "slug": "oblitsovschik"
+    },
+    {
+      "id_cat": 774219,
+      "name": "Обработчик",
+      "slug": "obrabotchik"
+    },
+    {
+      "id_cat": 443640,
+      "name": "Обучение на тракторные права и спецтехнику",
+      "slug": "obuchenie-na-traktornye-prava-i-spetstehniku"
+    },
+    {
+      "id_cat": 452791,
+      "name": "Оператор",
+      "slug": "operator"
+    },
+    {
+      "id_cat": 883882,
+      "name": "Отделочник",
+      "slug": "otdelochnik"
+    },
+    {
+      "id_cat": 429699,
+      "name": "Пекарь",
+      "slug": "pekar"
+    },
+    {
+      "id_cat": 329858,
+      "name": "Машинист",
+      "slug": "mashinist"
+    },
+    {
+      "id_cat": 596763,
+      "name": "Машинист крана",
+      "slug": "mashinist-krana"
+    },
+    {
+      "id_cat": 495705,
+      "name": "Механик",
+      "slug": "mehanik"
+    },
+    {
+      "id_cat": 591168,
+      "name": "Младший медперсонал",
+      "slug": "mladshiy-medpersonal"
+    },
+    {
+      "id_cat": 617045,
+      "name": "Модельщик",
+      "slug": "modelschik"
+    },
+    {
+      "id_cat": 428031,
+      "name": "Мойщик",
+      "slug": "moyschik"
+    },
+    {
+      "id_cat": 143457,
+      "name": "Монтажник",
+      "slug": "montazhnik"
+    },
+    {
+      "id_cat": 950709,
+      "name": "Монтировщик",
+      "slug": "montirovschik"
+    },
+    {
+      "id_cat": 669659,
+      "name": "Моторист",
+      "slug": "motorist"
+    },
+    {
+      "id_cat": 426081,
+      "name": "Наборщик",
+      "slug": "naborschik"
+    },
+    {
+      "id_cat": 541247,
+      "name": "Красильщик",
+      "slug": "krasilschik"
+    },
+    {
+      "id_cat": 437189,
+      "name": "Красота",
+      "slug": "krasota"
+    },
+    {
+      "id_cat": 917048,
+      "name": "Кровельщик",
+      "slug": "krovelschik"
+    },
+    {
+      "id_cat": 469378,
+      "name": "Кузнец",
+      "slug": "kuznets"
+    },
+    {
+      "id_cat": 524289,
+      "name": "Лаборант",
+      "slug": "laborant"
+    },
+    {
+      "id_cat": 571354,
+      "name": "Лакировщик",
+      "slug": "lakirovschik"
+    },
+    {
+      "id_cat": 776292,
+      "name": "Литейщик",
+      "slug": "liteyschik"
+    },
+    {
+      "id_cat": 707466,
+      "name": "Лифтер",
+      "slug": "lifter"
+    },
+    {
+      "id_cat": 758476,
+      "name": "Маляр",
+      "slug": "malyar"
+    },
+    {
+      "id_cat": 630428,
+      "name": "Мастер",
+      "slug": "master"
+    },
+    {
+      "id_cat": 695336,
+      "name": "Изолировщик",
+      "slug": "izolirovschik"
+    },
+    {
+      "id_cat": 319838,
+      "name": "Инструктор",
+      "slug": "instruktor"
+    },
+    {
+      "id_cat": 704318,
+      "name": "Испытатель",
+      "slug": "ispytatel"
+    },
+    {
+      "id_cat": 420051,
+      "name": "Калибровщик",
+      "slug": "kalibrovschik"
+    },
+    {
+      "id_cat": 956472,
+      "name": "Кассир",
+      "slug": "kassir"
+    },
+    {
+      "id_cat": 786459,
+      "name": "Кладовщик",
+      "slug": "kladovschik"
+    },
+    {
+      "id_cat": 613664,
+      "name": "Клейщик",
+      "slug": "kleyschik"
+    },
+    {
+      "id_cat": 573444,
+      "name": "Комплектовщик",
+      "slug": "komplektovschik"
+    },
+    {
+      "id_cat": 273421,
+      "name": "Кондитер",
+      "slug": "konditer"
+    },
+    {
+      "id_cat": 941302,
+      "name": "Контролер",
+      "slug": "kontroler"
+    },
+    {
+      "id_cat": 580734,
+      "name": "Горнорабочий",
+      "slug": "gornorabochiy"
+    },
+    {
+      "id_cat": 673352,
+      "name": "Грузчик",
+      "slug": "gruzchik"
+    },
+    {
+      "id_cat": 716684,
+      "name": "Дежурный",
+      "slug": "dezhurnyy"
+    },
+    {
+      "id_cat": 295936,
+      "name": "Дефектоскопист",
+      "slug": "defektoskopist"
+    },
+    {
+      "id_cat": 131673,
+      "name": "Дозировщик",
+      "slug": "dozirovschik"
+    },
+    {
+      "id_cat": 718314,
+      "name": "Дробильщик",
+      "slug": "drobilschik"
+    },
+    {
+      "id_cat": 841398,
+      "name": "Заготовщик",
+      "slug": "zagotovschik"
+    },
+    {
+      "id_cat": 689040,
+      "name": "Загрузчик",
+      "slug": "zagruzchik"
+    },
+    {
+      "id_cat": 439677,
+      "name": "Заливщик",
+      "slug": "zalivschik"
+    },
+    {
+      "id_cat": 420615,
+      "name": "Изготовитель",
+      "slug": "izgotovitel"
+    },
+    {
+      "id_cat": 122577,
+      "name": "Автоматчик",
+      "slug": "avtomatchik"
+    },
+    {
+      "id_cat": 943999,
+      "name": "Автослесарь",
+      "slug": "avtoslesar"
+    },
+    {
+      "id_cat": 380078,
+      "name": "Агент",
+      "slug": "agent"
+    },
+    {
+      "id_cat": 674625,
+      "name": "Аппаратчик",
+      "slug": "apparatchik"
+    },
+    {
+      "id_cat": 539377,
+      "name": "Бригадир",
+      "slug": "brigadir"
+    },
+    {
+      "id_cat": 452851,
+      "name": "Бурильщик",
+      "slug": "burilschik"
+    },
+    {
+      "id_cat": 397085,
+      "name": "Вакуумщик",
+      "slug": "vakuumschik"
+    },
+    {
+      "id_cat": 806261,
+      "name": "Вальцовщик",
+      "slug": "valtsovschik"
+    },
+    {
+      "id_cat": 644974,
+      "name": "Варщик",
+      "slug": "varschik"
+    },
+    {
+      "id_cat": 869972,
+      "name": "Водитель погрузчика",
+      "slug": "voditel-pogruzchika"
+    }
+  ]
+}
