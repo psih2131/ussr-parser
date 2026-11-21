@@ -218,9 +218,71 @@ class AiService {
         return this.getPovKvalStatus();
     }
 
+    async enrichMissingRabSpec() {
+        if (this.statusLoad === 'loading') {
+            return this.getStatus();
+        }
+
+        this.statusLoad = 'loading';
+
+        this.runEnrichMissing()
+            .then(() => {
+                this.statusLoad = 'everything is loaded';
+            })
+            .catch((error) => {
+                console.error(error);
+                this.statusLoad = 'error loading';
+            });
+
+        return this.getStatus();
+    }
+
+    async enrichMissingProfPere() {
+        if (this.profPereStatusLoad === 'loading') {
+            return this.getProfPereStatus();
+        }
+
+        this.profPereStatusLoad = 'loading';
+
+        this.runEnrichMissingProfPere()
+            .then(() => {
+                this.profPereStatusLoad = 'everything is loaded';
+            })
+            .catch((error) => {
+                console.error(error);
+                this.profPereStatusLoad = 'error loading';
+            });
+
+        return this.getProfPereStatus();
+    }
+
+    async enrichMissingPovKval() {
+        if (this.povKvalStatusLoad === 'loading') {
+            return this.getPovKvalStatus();
+        }
+
+        this.povKvalStatusLoad = 'loading';
+
+        this.runEnrichMissingPovKval()
+            .then(() => {
+                this.povKvalStatusLoad = 'everything is loaded';
+            })
+            .catch((error) => {
+                console.error(error);
+                this.povKvalStatusLoad = 'error loading';
+            });
+
+        return this.getPovKvalStatus();
+    }
+
     async runEnrichAll(limit = null) {
         const posts = await this.rabSpecRepository.getAllWithPostData();
         await this.enrichPosts(posts, limit, (id, data) => this.deepseekRequest(id, data), 'пост');
+    }
+
+    async runEnrichMissing() {
+        const posts = await this.rabSpecRepository.getMissingWithPostData();
+        await this.enrichPosts(posts, null, (id, data) => this.deepseekRequest(id, data), 'пост');
     }
 
     async runEnrichAllProfPere(limit = null) {
@@ -228,9 +290,19 @@ class AiService {
         await this.enrichPosts(posts, limit, (id, data) => this.deepseekRequestProfPere(id, data), 'prof-pere пост');
     }
 
+    async runEnrichMissingProfPere() {
+        const posts = await this.profPereRepository.getMissingWithPostData();
+        await this.enrichPosts(posts, null, (id, data) => this.deepseekRequestProfPere(id, data), 'prof-pere пост');
+    }
+
     async runEnrichAllPovKval(limit = null) {
         const posts = await this.povKvalRepository.getAllWithPostData();
         await this.enrichPosts(posts, limit, (id, data) => this.deepseekRequestPovKval(id, data), 'pov-kval пост');
+    }
+
+    async runEnrichMissingPovKval() {
+        const posts = await this.povKvalRepository.getMissingWithPostData();
+        await this.enrichPosts(posts, null, (id, data) => this.deepseekRequestPovKval(id, data), 'pov-kval пост');
     }
 
     async enrichPosts(posts, limit, request, label) {

@@ -42,6 +42,19 @@ class AiController {
     }
   }
 
+  async enrichRabSpecMissing(req, res, next) {
+    try {
+      const status = await this.aiService.enrichMissingRabSpec();
+
+      return res.status(200).json({
+        success: true,
+        data: status,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async enrichRabSpecCount(req, res, next) {
     try {
       const status = await this.aiService.enrichAllRabSpec(this.parseEnrichCount(req.params.count));
@@ -91,6 +104,19 @@ class AiController {
     }
   }
 
+  async enrichProfPereMissing(req, res, next) {
+    try {
+      const status = await this.aiService.enrichMissingProfPere();
+
+      return res.status(200).json({
+        success: true,
+        data: status,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async enrichProfPereCount(req, res, next) {
     try {
       const status = await this.aiService.enrichAllProfPere(this.parseEnrichCount(req.params.count));
@@ -130,6 +156,19 @@ class AiController {
   async enrichPovKvalAll(req, res, next) {
     try {
       const status = await this.aiService.enrichAllPovKval();
+
+      return res.status(200).json({
+        success: true,
+        data: status,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async enrichPovKvalMissing(req, res, next) {
+    try {
+      const status = await this.aiService.enrichMissingPovKval();
 
       return res.status(200).json({
         success: true,

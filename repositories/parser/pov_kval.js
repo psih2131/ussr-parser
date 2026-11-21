@@ -58,6 +58,23 @@ class PovKvalRepository {
     return result.rows;
   }
 
+  async getMissingWithPostData() {
+    const query = `
+      SELECT id, post_data
+      FROM pov_kval
+      WHERE NOT (
+        ai_load IS TRUE
+        AND ai_data IS NOT NULL
+        AND ai_data <> '{}'::jsonb
+      )
+        AND post_data IS NOT NULL
+        AND post_data <> '{}'::jsonb
+      ORDER BY id ASC
+    `;
+    const result = await this.pool.query(query);
+    return result.rows;
+  }
+
   async getAllFull() {
     const query = `
       SELECT *
