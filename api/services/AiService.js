@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import RabSpecRepository from '../../repositories/parser/rab_spec.js';
 import ProfPereRepository from '../../repositories/parser/prof_pere.js';
 import PovKvalRepository from '../../repositories/parser/pov_kval.js';
+import AttestaciyaRepository from '../../repositories/parser/attestaciya.js';
 import ApiErrors from '../exeptions/apiErrors.js';
 import OpenAI from "openai";
 
@@ -17,6 +18,7 @@ const loadCategoryList = (file, key) => {
 const RAB_CATEGORIES = loadCategoryList('rab.json', 'professions');
 const PROF_CATEGORIES = loadCategoryList('prof.json', 'categories');
 const KVAL_CATEGORIES = loadCategoryList('kval.json', 'categories');
+const ATTEST_CATEGORIES = loadCategoryList('attest.json', 'categories');
 
 const categoryPrompt = (items) => {
     const list = items
@@ -46,6 +48,7 @@ ${list}`;
 const RAB_CATEGORY_PROMPT = categoryPrompt(RAB_CATEGORIES);
 const PROF_CATEGORY_PROMPT = categoryPrompt(PROF_CATEGORIES);
 const KVAL_CATEGORY_PROMPT = categoryPrompt(KVAL_CATEGORIES);
+const ATTEST_CATEGORY_PROMPT = categoryPrompt(ATTEST_CATEGORIES);
 
 const bindCategory = (aiData, catalog) => {
     if (!aiData || typeof aiData !== 'object' || Array.isArray(aiData)) return aiData;
@@ -133,6 +136,7 @@ class AiService {
         this.rabSpecRepository = new RabSpecRepository();
         this.profPereRepository = new ProfPereRepository();
         this.povKvalRepository = new PovKvalRepository();
+        this.attestaciyaRepository = new AttestaciyaRepository();
         this.openai = new OpenAI({
             baseURL: 'https://api.deepseek.com',
             apiKey: process.env.AI_API_KEY_DEEPSEEK,
@@ -141,6 +145,7 @@ class AiService {
         this.statusLoad = null;
         this.profPereStatusLoad = null;
         this.povKvalStatusLoad = null;
+        this.attestaciyaStatusLoad = null;
     }
 
     getStatus() {
@@ -158,6 +163,12 @@ class AiService {
     getPovKvalStatus() {
         return {
             statusLoad: this.povKvalStatusLoad,
+        };
+    }
+
+    getAttestaciyaStatus() {
+        return {
+            statusLoad: this.attestaciyaStatusLoad,
         };
     }
 
@@ -218,6 +229,25 @@ class AiService {
         return this.getPovKvalStatus();
     }
 
+    async enrichAllAttestaciya(limit = null) {
+        if (this.attestaciyaStatusLoad === 'loading') {
+            return this.getAttestaciyaStatus();
+        }
+
+        this.attestaciyaStatusLoad = 'loading';
+
+        this.runEnrichAllAttestaciya(limit)
+            .then(() => {
+                this.attestaciyaStatusLoad = 'everything is loaded';
+            })
+            .catch((error) => {
+                console.error(error);
+                this.attestaciyaStatusLoad = 'error loading';
+            });
+
+        return this.getAttestaciyaStatus();
+    }
+
     async enrichMissingRabSpec() {
         if (this.statusLoad === 'loading') {
             return this.getStatus();
@@ -275,6 +305,25 @@ class AiService {
         return this.getPovKvalStatus();
     }
 
+    async enrichMissingAttestaciya() {
+        if (this.attestaciyaStatusLoad === 'loading') {
+            return this.getAttestaciyaStatus();
+        }
+
+        this.attestaciyaStatusLoad = 'loading';
+
+        this.runEnrichMissingAttestaciya()
+            .then(() => {
+                this.attestaciyaStatusLoad = 'everything is loaded';
+            })
+            .catch((error) => {
+                console.error(error);
+                this.attestaciyaStatusLoad = 'error loading';
+            });
+
+        return this.getAttestaciyaStatus();
+    }
+
     async runEnrichAll(limit = null) {
         const posts = await this.rabSpecRepository.getAllWithPostData();
         await this.enrichPosts(posts, limit, (id, data) => this.deepseekRequest(id, data), 'пост');
@@ -303,6 +352,16 @@ class AiService {
     async runEnrichMissingPovKval() {
         const posts = await this.povKvalRepository.getMissingWithPostData();
         await this.enrichPosts(posts, null, (id, data) => this.deepseekRequestPovKval(id, data), 'pov-kval пост');
+    }
+
+    async runEnrichAllAttestaciya(limit = null) {
+        const posts = await this.attestaciyaRepository.getAllWithPostData();
+        await this.enrichPosts(posts, limit, (id, data) => this.deepseekRequestAttestaciya(id, data), 'attestaciya пост');
+    }
+
+    async runEnrichMissingAttestaciya() {
+        const posts = await this.attestaciyaRepository.getMissingWithPostData();
+        await this.enrichPosts(posts, null, (id, data) => this.deepseekRequestAttestaciya(id, data), 'attestaciya пост');
     }
 
     async enrichPosts(posts, limit, request, label) {
@@ -666,6 +725,92 @@ ${KVAL_CATEGORY_PROMPT}`
 
         bindCategory(aiData, KVAL_CATEGORIES);
         const updated = await this.povKvalRepository.updateAiData(id, aiData);
+        if (!updated) {
+            throw ApiErrors.NotFound('Пост не найден');
+        }
+
+        return updated;
+    }
+
+    async deepseekRequestAttestaciya(id, data) {
+        let completion;
+        try {
+            completion = await this.openai.chat.completions.create({
+                messages: [
+                    {
+                        role: "system",
+                        content: `Ты редактор текстов страниц аттестации. На входе один JSON страницы. Верни только валидный JSON, без markdown и без пояснений.
+
+                Каждое поле верхнего уровня имеет вид { value, weight, description }.
+                weight и description не меняй ни у одного поля. Ключи не добавляй и не удаляй, кроме обязательных новых полей what_waiting_for, for_who и category. null и пустые массивы оставь как есть.
+
+                Ключевые слова бери только из исходного текста: название программы, «обучение», «курсы», «аттестация», документы (удостоверение, свидетельство), формат (дистанционно, очно, практика), цену. Город в ключевые слова не включай и в переписанном тексте не оставляй (кроме таблиц в seo_text — см. правило по городам). Новые ключевые темы не придумывай. Эти слова в переписанном тексте оставь. Название программы склоняй правильно. Категорию бери только из списка аттестации ниже.
+
+                Перепиши заново каждое предложение в полях ниже. Формулировку меняй целиком. Замена одного слова («Обучение» на «Курсы») — это не переписывание, такой ответ не принимается. Дословное предложение из источника — ошибка. Ответ, где изменены только первые абзацы, а хвост скопирован, — ошибка.
+                - title.value — весь текст
+                - seo.value.title — весь текст
+                - seo.value.og_title — весь текст
+                - seo.value.og_description — весь текст, он не должен совпасть с источником
+                - seo.value.meta_description — весь текст, он не должен совпасть с источником
+                - faq.value[].question — каждый вопрос, с первого элемента массива до последнего
+                - faq.value[].answer — каждый ответ, каждое предложение, с первого элемента массива до последнего
+                - seo_text.value — каждое предложение внутри HTML, включая последние абзацы и пункты списков
+                - footer_text.value — каждое предложение внутри HTML, включая последние абзацы и цитату
+
+                В seo_text.value и footer_text.value теги оставь те же: те же h2, h3, p, ul, ol, li, blockquote, то же число пунктов. Атрибуты тегов не добавляй. Меняется только текст между тегами, и меняется он весь.
+
+                Число вопросов в faq.value не меняй, порядок не меняй.
+
+                Факты не добавляй и не выбрасывай: документы, законы, номера статей, даты, сроки, часы, цены, название учебного центра, числа. Город из переписываемых полей убери (кроме сравнительных таблиц в seo_text). Слова не коверкай и не подменяй кириллицу латиницей.
+
+                Поля ниже вставь символ в символ, без правок и без опечаток:
+                - skip
+                - sourceUrl.value
+                - seo.value.slug, seo.value.og_url, seo.value.og_type, seo.value.og_image
+                - price целиком
+                - training целиком
+                - tariffs целиком
+                - popular, recommended, recommend, price_variants целиком
+${EXTRA_AI_FIELDS_PROMPT}
+${ATTEST_CATEGORY_PROMPT}`
+                    },
+                    {
+                        role: "user",
+                        content: `${JSON.stringify(data)}
+
+Перед ответом проверь: переписаны все элементы faq.value от первого до последнего, весь текст seo_text.value и footer_text.value, title.value, seo.value.title, og_title, og_description и meta_description. Совпадение предложения с источником — ошибка. Запрещённые поля вставлены без изменений. Поле what_waiting_for есть, в нём ровно 5 карточек. Поле for_who есть, в нём от 6 до 10 коротких title. В переписанных полях нет конкретного города (кроме сравнительных таблиц в seo_text). Везде вместо НЦПО стоит УЦЦР. Поле category есть: value — одна категория из переданного списка (id_cat, name, slug без изменений) либо null, если специализация ни к одной категории не подходит.`
+                    }
+                ],
+                model: "deepseek-flash",
+                thinking: { type: "enabled" },
+                reasoning_effort: "high",
+                stream: false,
+                temperature: 0.8,
+            });
+        } catch (error) {
+            const message = error?.error?.message || error?.message || 'Нейросеть вернула ошибку';
+            console.error(`[ai] DeepSeek attestaciya пост ${id}:`, message);
+            await this.attestaciyaRepository.updateAiLoad(id, false);
+            throw ApiErrors.BadRequest(message);
+        }
+
+        const content = completion?.choices?.[0]?.message?.content;
+        console.log(`[ai] DeepSeek ответил, attestaciya пост ${id}`);
+        if (typeof content !== 'string' || !content.trim()) {
+            await this.attestaciyaRepository.updateAiLoad(id, false);
+            throw ApiErrors.BadRequest('Нейросеть не вернула текст');
+        }
+
+        let aiData;
+        try {
+            aiData = parseAiJson(content);
+        } catch {
+            await this.attestaciyaRepository.updateAiLoad(id, false);
+            throw ApiErrors.BadRequest('Нейросеть вернула не JSON');
+        }
+
+        bindCategory(aiData, ATTEST_CATEGORIES);
+        const updated = await this.attestaciyaRepository.updateAiData(id, aiData);
         if (!updated) {
             throw ApiErrors.NotFound('Пост не найден');
         }

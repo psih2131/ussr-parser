@@ -25,7 +25,13 @@ router.get('/pov-kval/export', parserController.getPovKvalExport.bind(parserCont
 router.delete('/pov-kval', parserController.deletePovKvalAll.bind(parserController));
 router.get('/pov-kval/:id', parserController.getPovKvalById.bind(parserController));
 
-// запуск / статус по имени парсера (например rab-spec, prof-pere, pov-kval)
+// аттестация
+router.get('/attestaciya', parserController.getAttestaciyaAll.bind(parserController));
+router.get('/attestaciya/export', parserController.getAttestaciyaExport.bind(parserController));
+router.delete('/attestaciya', parserController.deleteAttestaciyaAll.bind(parserController));
+router.get('/attestaciya/:id', parserController.getAttestaciyaById.bind(parserController));
+
+// запуск / статус по имени парсера (например rab-spec, prof-pere, pov-kval, attestaciya)
 router.post('/start/:name', parserController.start.bind(parserController));
 router.post('/start-missing/:name', parserController.startMissing.bind(parserController));
 router.post('/start-one/:name', parserController.startOne.bind(parserController));

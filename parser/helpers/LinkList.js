@@ -14,6 +14,7 @@ const DATA_DIR = path.resolve(__dirname, '../data');
 const OBUCHENIE_PREFIX = 'https://ncpo.ru/rabochie-spetsialnosti';
 const PROF_PERE_PREFIX = 'https://ncpo.ru/profperepodgotovka';
 const POV_KVAL_PREFIX = 'https://ncpo.ru/povyshenie-kvalifikatsii';
+const ATTESTACIYA_PREFIX = 'https://ncpo.ru/attestaciya';
 
 export class LinkList {
   // Рабочие специальности: sitemap.xml → ссылки с /rabochie-spetsialnosti
@@ -52,6 +53,19 @@ export class LinkList {
     const links = [...new Set(urls.filter((url) => url.includes(POV_KVAL_PREFIX)))];
 
     log(`LinkList: найдено ${links.length} ссылок /povyshenie-kvalifikatsii`);
+    return links;
+  }
+
+  // Аттестация: sitemap-attestaciya.xml → ссылки с /attestaciya
+  async getAttestaciyaLinks() {
+    const sitemapPath = path.join(DATA_DIR, 'sitemap-attestaciya.xml');
+    log('LinkList: читаем', sitemapPath);
+
+    const xml = await fs.readFile(sitemapPath, 'utf8');
+    const urls = [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map((m) => m[1].trim());
+    const links = [...new Set(urls.filter((url) => url.includes(ATTESTACIYA_PREFIX)))];
+
+    log(`LinkList: найдено ${links.length} ссылок /attestaciya`);
     return links;
   }
 

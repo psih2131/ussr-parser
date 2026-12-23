@@ -192,6 +192,68 @@ class AiController {
     }
   }
 
+  async enrichAttestaciya(req, res, next) {
+    try {
+      const { data, id } = req.body;
+
+      if (data == null || data === '') {
+        throw ApiErrors.BadRequest('Нет данных для запроса');
+      }
+
+      if (id == null || id === '') {
+        throw ApiErrors.BadRequest('Нет id поста');
+      }
+
+      const result = await this.aiService.deepseekRequestAttestaciya(id, data);
+
+      return res.status(200).json({
+        success: true,
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async enrichAttestaciyaAll(req, res, next) {
+    try {
+      const status = await this.aiService.enrichAllAttestaciya();
+
+      return res.status(200).json({
+        success: true,
+        data: status,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async enrichAttestaciyaMissing(req, res, next) {
+    try {
+      const status = await this.aiService.enrichMissingAttestaciya();
+
+      return res.status(200).json({
+        success: true,
+        data: status,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async enrichAttestaciyaCount(req, res, next) {
+    try {
+      const status = await this.aiService.enrichAllAttestaciya(this.parseEnrichCount(req.params.count));
+
+      return res.status(200).json({
+        success: true,
+        data: status,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   parseEnrichCount(value) {
     const count = Number(value);
     if (!Number.isInteger(count) || count < 1) {
@@ -208,6 +270,7 @@ class AiController {
           'rab-spec': this.aiService.getStatus(),
           'prof-pere': this.aiService.getProfPereStatus(),
           'pov-kval': this.aiService.getPovKvalStatus(),
+          attestaciya: this.aiService.getAttestaciyaStatus(),
         },
       });
     } catch (error) {

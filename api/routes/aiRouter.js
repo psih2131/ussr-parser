@@ -25,4 +25,10 @@ router.post('/pov-kval/enrich-missing', aiController.enrichPovKvalMissing.bind(a
 router.post('/pov-kval/enrich-all/:count', aiController.enrichPovKvalCount.bind(aiController));
 router.get('/pov-kval/status', aiController.getEnrichStatus.bind(aiController));
 
+router.post('/attestaciya/enrich', aiController.enrichAttestaciya.bind(aiController));
+router.post('/attestaciya/enrich-all', aiController.enrichAttestaciyaAll.bind(aiController));
+router.post('/attestaciya/enrich-missing', aiController.enrichAttestaciyaMissing.bind(aiController));
+router.post('/attestaciya/enrich-all/:count', aiController.enrichAttestaciyaCount.bind(aiController));
+router.get('/attestaciya/status', aiController.getEnrichStatus.bind(aiController));
+
 export default router;

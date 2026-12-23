@@ -6,12 +6,14 @@
  *   await new Parser().rabochieSpecialnosti();
  *   await new Parser().profPerepodgotovka();
  *   await new Parser().povyshenieKvalifikatsii();
+ *   await new Parser().attestaciya();
  *   await new Parser().ohranaTruda();
  *
  * Из CLI:
  *   node parser/index.js rabochie-specialnosti
  *   node parser/index.js profperepodgotovka
  *   node parser/index.js povyshenie-kvalifikatsii
+ *   node parser/index.js attestaciya
  *   node parser/index.js ohrana-truda
  */
 
@@ -19,6 +21,7 @@ import 'dotenv/config';
 import { pathToFileURL } from 'url';
 import { createBrowser } from './browser.js';
 import { LinkList } from './helpers/LinkList.js';
+import { parseAttestaciya } from './scrapers/attestaciya.js';
 import { parseOhranaTruda } from './scrapers/ohrana-truda.js';
 import { parsePovyshenieKvalifikatsii } from './scrapers/povyshenie-kvalifikatsii.js';
 import { parseProfPerepodgotovka } from './scrapers/profperepodgotovka.js';
@@ -75,6 +78,18 @@ export class Parser {
     });
   }
 
+  async attestaciya(linksList = null, options = {}) {
+    log('Parser: аттестация');
+
+    await this.#withBrowser(async (browser) => {
+      let links = await this.linkList.getAttestaciyaLinks();
+      if (linksList) {
+        links = linksList;
+      }
+      await parseAttestaciya(browser, links, options);
+    });
+  }
+
   // браузер открывается и закрывается внутри каждого метода парсинга
   async #withBrowser(fn) {
     const browser = await createBrowser();
@@ -110,6 +125,11 @@ async function main() {
 
   if (name === 'povyshenie-kvalifikatsii') {
     await parser.povyshenieKvalifikatsii();
+    return;
+  }
+
+  if (name === 'attestaciya') {
+    await parser.attestaciya();
     return;
   }
 
